@@ -158,6 +158,21 @@ class MediaElementLinkedTest(unittest.TestCase):
             '<a href="./media/01-My%20Doc%20with%20spaces.pdf">📎 01-My Doc with spaces.pdf</a><br>',
         )
 
+    def test_attachment_name_with_markup_is_escaped(self):
+        filename = '<img src=x onerror="alert(1)">.txt'
+        escaped = "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;.txt"
+        href = "./media/%3Cimg%20src%3Dx%20onerror%3D%22alert%281%29%22%3E.txt"
+
+        for linked in (False, True):
+            with self.subTest(linked=linked):
+                html = self.renderer.render_media_element(filename, is_media_linked=linked)
+                self.assertIn(f'href="{href}"', html)
+                self.assertIn(f"📎 {escaped}", html)
+                self.assertIn("%22", html)
+                self.assertIn("%3C", html)
+                self.assertNotIn("<img", html)
+                self.assertNotIn('onerror="', html)
+
     def test_media_linked_variant_always_links(self):
         for name in ("pic.jpg", "clip.mp4", "voice.opus", "agenda.pdf"):
             with self.subTest(name=name):
@@ -220,6 +235,26 @@ class MediaElementEmbeddedTest(TempDirTestCase):
         self.assertTrue(html.startswith('<a href="data:application/pdf;base64,'))
         self.assertIn('download="agenda.pdf"', html)
         self.assertIn("📎 agenda.pdf", html)
+
+    def test_hostile_attachment_name_is_escaped_in_download(self):
+        filename = '<img src=x onerror="alert(1)">.txt'
+        zip_path = write_zip(
+            self.tmp / "hostile.zip",
+            "chat.txt",
+            "05.02.24, 09:01 - Lena Voss: hi",
+            {filename: b"hello"},
+        )
+        renderer = HTMLRenderer(
+            output_dir=str(self.tmp), has_media=True, embed_media=True, zip_path=zip_path
+        )
+        html = renderer.render_media_element(filename)
+        escaped = "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;.txt"
+
+        self.assertIn(f'download="{escaped}"', html)
+        self.assertIn(f"📎 {escaped}", html)
+        self.assertNotIn("<img", html)
+        self.assertNotIn('onerror="', html)
+        self.assertTrue(html.startswith('<a href="data:text/plain;base64,'))
 
     def test_missing_file_falls_back_to_file_reference(self):
         with quiet():

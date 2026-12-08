@@ -294,8 +294,8 @@ class NonInteractiveAndroidExportTest(TempDirTestCase):
         self.assertIn('<a href="./media/agenda.pdf">📎 agenda.pdf</a>', html)
         self.assertIn('<a href="https://example.org/menu?day=tue" target="_blank">', html)
         self.assertIn("[call (attempt)]", html)
-        self.assertIn("[Media omitted]", html)
-        self.assertIn("Looks tasty<br>second line of Mira's message<br>third line", html)
+        self.assertIn("&lt;Media omitted&gt;", html)
+        self.assertIn("Looks tasty<br>second line of Mira&#x27;s message<br>third line", html)
         self.assertIn('class="message whatsapp', html)
         self.assertEqual(html.count('class="message sent'), 4)
 
@@ -428,9 +428,9 @@ class NonInteractiveAndroidExportTest(TempDirTestCase):
             chat = export.process_chat_non_interactive()
 
         html = self.read_text(self.out_base / "CRLF Export" / "chat.html")
-        self.assertEqual(chat.messages[-1].cleaned_content, "[Media omitted]")
-        self.assertIn('<div class="content">[Media omitted]</div>', html)
-        self.assertNotIn("[Media omitted]<br>", html)
+        self.assertEqual(chat.messages[-1].cleaned_content, "&lt;Media omitted&gt;")
+        self.assertIn('<div class="content">&lt;Media omitted&gt;</div>', html)
+        self.assertNotIn("&lt;Media omitted&gt;<br>", html)
         self.assertIn("Looks tasty", html)
         self.assertIn("third line", html)
 
