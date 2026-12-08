@@ -174,8 +174,10 @@ class Message:
             # Clean up any remaining file-size annotations like "(3 KB)" or "(1,2 MB)"
             cleaned_content = re.sub(r'\s*\(\d[\d,.]*\s*.{1,10}\)\s*$', '', cleaned_content)
 
-        # Make '<medien ausgeschlossen>' visible in html
-        cleaned_content = cleaned_content.replace('<', '[').replace('>', ']')
+        # Escape before inserting markup so placeholders such as
+        # '<medien ausgeschlossen>' stay visible and quotes in a URL cannot
+        # break out of the generated href.
+        cleaned_content = html_module.escape(cleaned_content)
         cleaned_content = Message._wrap_urls_with_anchor_tags(cleaned_content)
         cleaned_content = cleaned_content.replace(chat.newline_marker, '<br>')
 
@@ -303,7 +305,7 @@ def windows_file_picker():
 
     return None
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 
 try:
     __version__ = _pkg_version("chat-export") or VERSION
@@ -954,10 +956,12 @@ class HTMLRenderer(Renderer):
     def render_media_element(self, attachment_name, is_media_linked=False):
         """Render a media element based on its file extension."""
         media_path = self.media_file_url(attachment_name)
+        # HTML text and attributes only. quote() and the ZIP lookup keep the raw name.
+        safe_name = html_module.escape(attachment_name)
 
         if is_media_linked:
             # Always show as link in media-linked version
-            return f'<a href="{media_path}">📎 {attachment_name}</a><br>'
+            return f'<a href="{media_path}">📎 {safe_name}</a><br>'
 
         # Render media inline in main version
         ext = attachment_name.lower()
@@ -984,7 +988,7 @@ class HTMLRenderer(Renderer):
                 
                 # Other documents - provide download link with base64 data
                 else:
-                    return f'<a href="{base64_data}" download="{attachment_name}">📎 {attachment_name}</a><br>'
+                    return f'<a href="{base64_data}" download="{safe_name}">📎 {safe_name}</a><br>'
         
         # Fallback to file references
         if ext.endswith(('.jpg', '.jpeg', '.png', '.webp', '.gif')):
@@ -1000,7 +1004,7 @@ class HTMLRenderer(Renderer):
         elif ext.endswith('.m4a'):
             return f'<audio class="media" controls><source src="{media_path}" type="audio/mp4"></audio><br>'
         else:
-            return f'<a href="{media_path}">📎 {attachment_name}</a><br>'
+            return f'<a href="{media_path}">📎 {safe_name}</a><br>'
 
     def render_message(self, message, sender_color_map, own_name, main_f, media_f):
         """Render a single message to both file handles."""

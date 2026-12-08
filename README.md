@@ -29,8 +29,11 @@ Maybe you want to:
 * archive a chat before freeing up space on your phone by deleting photos, videos, and other documents that were part of the chat.
 * ask another chat participant who still has a complete version of the chat (including all pictures) on his or her phone to send you a chat export, so you can convert and archive it.
 
-Furthermore, the tool is [open-source](https://github.com/mtln/chat-export) and runs offline on your computer, so you can be sure that your data is not being sent to any server.  
-And by the way, it’s free! If you find it useful, you can [donate](https://donate.stripe.com/3cI8wO0yD8Wt0ItbV06J204).
+Furthermore, the tool is [open-source](https://github.com/mtln/chat-export) and runs offline on your computer, so you can be sure that your data is not being sent to any server.
+
+**Security notice:** Please note that chat-export does not scan message contents for malicious links or attachments. If a WhatsApp chat contains links to phishing websites or attachments containing malware, these will also be included in the generated HTML export. Opening such links or executing malicious attachments on a desktop computer may pose greater security risks than on a mobile device. Always exercise caution when interacting with links and attachments in exported chats.
+
+chat-export is free! If you find it useful, you can [donate](https://donate.stripe.com/3cI8wO0yD8Wt0ItbV06J204).
 
 ## Instructions
 
@@ -292,4 +295,4 @@ This includes:
 * Chat group metadata (e.g. list of all members, admins, ...)
 
 ## Disclaimer
-chat-export comes with no warranty. Use it responsibly and respect the privacy of other chat participants. The tool is not affiliated with WhatsApp or Meta.
+chat-export comes with no warranty. Use it responsibly and respect the privacy of other chat participants. The tool does not scan chats for malicious messages, links or attachments, and those are included in the export as they appear in the chat. The tool is not affiliated with WhatsApp or Meta.
